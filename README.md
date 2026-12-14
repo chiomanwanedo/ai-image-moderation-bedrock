@@ -47,6 +47,7 @@ Also deployed: a CloudWatch dashboard (outcomes, tokens, estimated cost, latency
 | **The browser uploads directly to S3 with a signed form** | The upload Lambda never handles the photo. The signature allows one file name, JPEG or PNG, 1 KB–3 MB, for 5 minutes. |
 | **Unreadable answers become "review"** | If the model's reply can't be parsed, a person checks the photo. The system fails towards a human, never towards "safe". |
 | **The strictest label wins** | The policy tells the model to pick block over review over safe when more than one fits. |
+| **An email for every photo that isn't safe** | Each photo labelled **review** or **block** triggers an SNS email, with the label, the model's reason, the matched categories and a link to the photo in the console. Volunteers find out straight away instead of having to keep checking the queue. Safe photos send nothing. |
 | **Text inside images is moderated too** | The policy asks the model to read any text and apply the same rules. |
 | **Least privilege** | The moderator can only read `uploads/*`, write to its own table, publish to its own topic, and call Nova 2 Lite **only through the global inference profile**. |
 
@@ -85,6 +86,10 @@ Every record, including the second round uploaded through the web page, is in [e
 **Output tokens are about 8 times the price of input tokens**, so the short JSON reply (35–47 tokens) is still about 40% of the cost. That's why the reply format is kept to one short line.
 
 These figures are the model cost only. Lambda, DynamoDB, S3, SNS and CloudWatch add a small amount per photo on top.
+
+### Alert emails
+
+Every photo labelled **review** or **block** sent an email to the alert address, with a subject such as `[REVIEW] Image moderation alert` or `[BLOCK] Image moderation alert`, and the label, reason, categories and a console link to the photo. In this project that was 15 of the 21 photos the model checked. The other 6 were safe and sent no email. The dashboard also tracks emails published, delivered and failed.
 
 ### Access checks (API)
 
